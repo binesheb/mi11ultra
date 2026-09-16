@@ -46,6 +46,19 @@ namespace Mi11UltraFlashingApp
                 if (openFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     bootImg = openFileDialog.FileName;
+
+                    // The dialog filter is not a security boundary. Refuse missing files
+                    // and unexpected extensions before any device command is started.
+                    if (!File.Exists(bootImg) ||
+                        !String.Equals(Path.GetExtension(bootImg), ".img", StringComparison.OrdinalIgnoreCase))
+                    {
+                        MessageBox.Show(
+                            "Select an existing .img boot image before continuing.",
+                            "Invalid boot image",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
+                        return;
+                    }
                 }
                 else
                 {
