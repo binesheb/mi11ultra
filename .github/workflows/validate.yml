@@ -5,11 +5,17 @@ on:
     branches: [main]
     paths:
       - "flash_tool"
+      - "README.md"
+      - "VERSION"
+      - "CHANGELOG.md"
       - ".github/workflows/validate.yml"
   pull_request:
     branches: [main]
     paths:
       - "flash_tool"
+      - "README.md"
+      - "VERSION"
+      - "CHANGELOG.md"
       - ".github/workflows/validate.yml"
 
 permissions:
@@ -65,4 +71,25 @@ jobs:
               raise SystemExit("Fastboot device enumeration must precede boot flashing")
 
           print("flash_tool safety validation passed")
+          PY
+
+      - name: Validate source version consistency
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          version = Path("VERSION").read_text(encoding="utf-8").strip()
+          if not re.fullmatch(r"0|[1-9]\d*\.[0-9]+\.[0-9]+", version):
+              raise SystemExit(f"VERSION is not a stable SemVer value: {version!r}")
+
+          readme = Path("README.md").read_text(encoding="utf-8")
+          if f"Current source version: **{version}**" not in readme:
+              raise SystemExit("README current source version does not match VERSION")
+
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          if f"## [{version}]" not in changelog:
+              raise SystemExit(f"CHANGELOG.md has no release heading for VERSION {version}")
+
+          print(f"Version consistency validation passed for {version}")
           PY
